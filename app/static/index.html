@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixFeed - Capture & Share</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                </div>
+                <span class="logo-text">PixFeed</span>
+            </div>
+            
+            <nav class="nav-actions">
+                <!-- Guest Actions -->
+                <div id="guest-nav" class="nav-group">
+                    <button class="btn btn-secondary" onclick="openModal('login-modal')">Sign In</button>
+                    <button class="btn btn-primary" onclick="openModal('register-modal')">Get Started</button>
+                </div>
+                
+                <!-- Authenticated Actions -->
+                <div id="user-nav" class="nav-group hidden">
+                    <button class="btn btn-primary btn-upload" onclick="openModal('upload-modal')">
+                        <svg class="icon-inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                        <span>New Post</span>
+                    </button>
+                    <div class="user-badge">
+                        <div class="user-avatar" id="user-avatar-initials">U</div>
+                        <span id="user-email-display" class="user-email">user@domain.com</span>
+                    </div>
+                    <button class="btn btn-icon-only" id="btn-logout" title="Sign Out">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+        <!-- Hero/Welcome Section -->
+        <section class="hero-section" id="hero-banner">
+            <div class="hero-content">
+                <h1>Share Your Moments.</h1>
+                <p>Welcome to PixFeed, a modern photo sharing workspace. Sign in to post your own creations or browse what others are sharing!</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary btn-lg" onclick="openModal('register-modal')">Create An Account</button>
+                    <button class="btn btn-secondary btn-lg" onclick="scrollToFeed()">Explore Feed</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feed Container -->
+        <section class="feed-section" id="feed-anchor">
+            <div class="feed-header">
+                <h2>Explore the Feed</h2>
+                <button class="btn btn-icon-only refresh-btn" onclick="fetchFeed()" title="Refresh Feed">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Feed Grid -->
+            <div class="feed-grid" id="posts-grid">
+                <!-- Skeletons shown during initial load -->
+                <div class="post-card skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-avatar"></div>
+                        <div class="skeleton-info">
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line shorter"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-footer">
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+                <div class="post-card skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-avatar"></div>
+                        <div class="skeleton-info">
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line shorter"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-footer">
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+                <div class="post-card skeleton-card">
+                    <div class="skeleton-header">
+                        <div class="skeleton-avatar"></div>
+                        <div class="skeleton-info">
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line shorter"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-footer">
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Empty Feed State -->
+            <div class="empty-state hidden" id="empty-state">
+                <div class="empty-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                </div>
+                <h3>No posts yet</h3>
+                <p>Be the first to share a moment with the community!</p>
+                <button class="btn btn-primary" onclick="triggerUploadFromEmpty()">Upload First Photo</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>&copy; 2026 PixFeed. Designed for maximum style and seamless interaction.</p>
+    </footer>
+
+    <!-- MODALS -->
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Welcome Back</h3>
+                <button class="close-btn" onclick="closeModal('login-modal')">&times;</button>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-loading-container" id="login-submit-btn">
+                    <span class="btn-text">Sign In</span>
+                    <span class="btn-spinner hidden"></span>
+                </button>
+            </form>
+            <div class="modal-footer">
+                <p>Don't have an account? <a href="javascript:void(0)" onclick="switchModal('login-modal', 'register-modal')">Sign up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal-overlay" id="register-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Create Account</h3>
+                <button class="close-btn" onclick="closeModal('register-modal')">&times;</button>
+            </div>
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="register-email">Email Address</label>
+                    <input type="email" id="register-email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" required placeholder="At least 6 characters">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-loading-container" id="register-submit-btn">
+                    <span class="btn-text">Register</span>
+                    <span class="btn-spinner hidden"></span>
+                </button>
+            </form>
+            <div class="modal-footer">
+                <p>Already have an account? <a href="javascript:void(0)" onclick="switchModal('register-modal', 'login-modal')">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal-overlay" id="upload-modal">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <h3>Create New Post</h3>
+                <button class="close-btn" onclick="closeModal('upload-modal')">&times;</button>
+            </div>
+            <form id="upload-form" onsubmit="handleUpload(event)">
+                <div class="upload-area" id="drop-zone">
+                    <input type="file" id="file-input" accept="image/*" class="hidden-input" required>
+                    <div class="upload-prompt" id="upload-prompt-view">
+                        <div class="upload-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        </div>
+                        <p class="upload-title">Drag & drop your photo here</p>
+                        <p class="upload-subtitle">Supports JPG, PNG, GIF up to 5MB</p>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="triggerFileInput()">Browse Files</button>
+                    </div>
+                    <div class="upload-preview hidden" id="upload-preview-view">
+                        <img id="image-preview-element" src="" alt="Selected Preview">
+                        <button type="button" class="remove-preview-btn" onclick="clearSelectedFile()">&times;</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="post-caption">Caption</label>
+                    <textarea id="post-caption" rows="3" placeholder="Write a beautiful caption for your post..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block btn-loading-container" id="upload-submit-btn">
+                    <span class="btn-text">Publish Post</span>
+                    <span class="btn-spinner hidden"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- App Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
